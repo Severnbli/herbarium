@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 
 # ---- build: install all dependencies, build the app, then drop dev dependencies ----
-FROM node:24-alpine AS build
+FROM node:24-alpine3.24 AS build
+RUN apk upgrade --no-cache
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 COPY vendor/picomatch ./vendor/picomatch
@@ -10,10 +11,12 @@ COPY . .
 RUN npm run build && npm prune --omit=dev
 
 # ---- runtime: only the built app and production dependencies, running as non-root ----
-FROM node:24-alpine AS runtime
+# Keep the Alpine release aligned with the tested FFmpeg 8 media pipeline.
+FROM node:24-alpine3.24 AS runtime
 
 # The package managers are not needed at runtime; removing them shrinks the attack surface.
-RUN apk add --no-cache exiftool ffmpeg libseccomp python3 \
+RUN apk upgrade --no-cache \
+	&& apk add --no-cache exiftool ffmpeg libseccomp python3 \
 	&& rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
 	/usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* \
 	/usr/local/bin/yarn /usr/local/bin/yarnpkg \
