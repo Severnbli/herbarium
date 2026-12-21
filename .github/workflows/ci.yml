@@ -61,7 +61,8 @@ jobs:
     name: docker
     needs: verify
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # A cold multi-architecture build compiles the media tools under emulation.
+    timeout-minutes: 75
     env:
       IMAGE: severnbli/herbarium
       # Images are published only from main, dev and version tags, never from pull requests.
@@ -99,6 +100,7 @@ jobs:
           pull: true
           # Refresh installed OS packages even when the base image digest is unchanged.
           no-cache-filters: runtime
+          sbom: true
           platforms: ${{ env.PUBLISH == 'true' && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
           push: ${{ env.PUBLISH == 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
