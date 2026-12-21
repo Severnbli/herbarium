@@ -176,7 +176,8 @@ For a bare Node installation, put the file in `DATA_DIR` with read access for th
 
 - Non-root user, read-only root filesystem (`read_only: true`), `/tmp` as tmpfs, all capabilities dropped, `no-new-privileges`
 - npm and other package managers removed from the runtime image
-- CI pulls the current Node 24 base on Alpine 3.24 (which provides FFmpeg 8) and refreshes the runtime OS packages on every image build. For a local security refresh, run `docker compose build --pull --no-cache` before recreating the container.
+- CI pulls the current Node 24 base on Alpine 3.25 and refreshes the runtime OS packages on every image build. Published images include a software bill of materials (SBOM) attestation. For a local security refresh, run `docker compose build --pull --no-cache` before recreating the container.
+- FFmpeg 9.1 is built from its checksum-verified upstream source with the local media formats and filters required by the upload worker, without RIST networking support or its cJSON dependency. The corresponding source archive ships in `/usr/share/doc/ffmpeg/`. When updating FFmpeg, update the version and checksum in `Dockerfile` together and verify the media integration tests.
 - Health check at `/healthz`, which reveals nothing about the instance
 - Database, WAL and setup code are created with mode `0600`, the data directory with `0700`
 - Strict Content Security Policy with nonces, `frame-ancestors 'none'`, HSTS over HTTPS, `Referrer-Policy: same-origin`, a restrictive `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, and `Cache-Control: no-store` on every page
