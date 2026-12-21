@@ -185,6 +185,14 @@ Status: accepted.
 
 Use Events for past moments and recurring occasions, Plans for ideas and activities the circle is organizing, and Memories for photos, videos and albums. Give these sections their own starting actions. Calendar and Map can show entries from multiple sections together. A plan ready to record becomes a moment once a member confirms it. The same event ID preserves bookmarks, authorship and media attachments, and existing plan filters redirect to Plans. This change requires no data migration.
 
+## Restrict the container media tool dependencies
+
+Status: accepted.
+
+Alpine 3.25 supplies updated BusyBox and musl packages. Its full FFmpeg packages also pull in networking and streaming libraries, including librist and cJSON. The upload worker processes local media through inherited descriptors and does not need those libraries. Build FFmpeg 9.1 from its verified upstream release with network support and automatic external library detection disabled. Retain the required H.264, AAC, JPEG and PNG encoders, native decoders, and zlib, and enable only the formats, protocols and filters needed for media processing and its verification. The source archive is distributed alongside the binaries. Future FFmpeg security releases require updating the source version and checksum and verifying media processing.
+
+The December 2026 Docker Scout report also lists CVE-2025-25469, which FFmpeg's [security release history](https://ffmpeg.org/security.html) records as fixed in 8.0, and CVE-2026-119586, which Alpine [backports in sqlite 3.54.1-r1](https://gitlab.alpinelinux.org/alpine/aports/-/blob/3.25-stable/main/sqlite/APKBUILD). Installed package versions and the actual backport are evidence of remediation when a scanner uses an upstream version range.
+
 ## Confirming shared content deletion
 
 Status: accepted. Supersedes password confirmation for routine content deletion.
